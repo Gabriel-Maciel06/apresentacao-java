@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroSoil AI — Apresentação Java Web API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #050811;
+      --bg-secondary: #0c1122;
+      --bg-card: #121a30;
+      --bg-code: #070b14;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #64748b;
+      --accent-green: #10b981;
+      --accent-teal: #14b8a6;
+      --accent-blue: #3b82f6;
+      --accent-purple: #a855f7;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --gradient-java: linear-gradient(135deg, #10b981, #3b82f6);
+      --gradient-security: linear-gradient(135deg, #a855f7, #ec4899);
+      --gradient-error: linear-gradient(135deg, #f59e0b, #ef4444);
+      --border-subtle: rgba(148, 163, 184, 0.08);
+      --shadow-glow: 0 0 50px rgba(16, 185, 129, 0.12);
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      overflow: hidden;
+    }
+
+    .presentation {
+      width: 100%; height: 100%;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 80px;
+      opacity: 0;
+      transform: translateX(50px);
+      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+
+    .slide-inner {
+      max-width: 1100px;
+      width: 100%;
+    }
+
+    /* ===== COVER SLIDE ===== */
+    .slide-cover {
+      text-align: center;
+      background: radial-gradient(circle at 50% 30%, rgba(16, 185, 129, 0.08) 0%, transparent 70%),
+                  radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.06) 0%, transparent 50%);
+    }
+
+    .cover-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 50px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: var(--accent-green);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .cover-title {
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1.1;
+      background: var(--gradient-java);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+
+    .cover-subtitle {
+      font-size: 22px;
+      color: var(--text-secondary);
+      font-weight: 400;
+      line-height: 1.6;
+      margin-bottom: 40px;
+    }
+
+    .cover-authors {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px 24px;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+    }
+
+    .cover-author {
+      font-size: 15px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .cover-author span {
+      color: var(--accent-teal);
+      font-weight: 700;
+    }
+
+    /* ===== CONTENT SLIDES ===== */
+    .slide-number {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent-green);
+      margin-bottom: 8px;
+    }
+
+    .slide-title {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 24px;
+      color: var(--text-primary);
+    }
+
+    .slide-title .emoji {
+      margin-right: 12px;
+    }
+
+    .highlight-gradient {
+      background: var(--gradient-java);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .highlight-security {
+      background: var(--gradient-security);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ===== CARDS GRID ===== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 24px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 4px; height: 100%;
+      background: var(--accent-green);
+      opacity: 0.8;
+    }
+
+    .card.sec::before { background: var(--accent-purple); }
+    .card.err::before { background: var(--accent-amber); }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(16, 185, 129, 0.25);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .card-icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .card-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    /* ===== CODE BLOCKS ===== */
+    .code-block {
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 12px 0;
+      overflow-x: auto;
+      position: relative;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .code-block::before {
+      content: attr(data-lang);
+      position: absolute;
+      top: 8px;
+      right: 16px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .code-block pre {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #e6edf3;
+      white-space: pre;
+      margin: 0;
+    }
+
+    .code-block .comment { color: #6e7681; }
+    .code-block .anno { color: #ff7b72; }      /* Annotation */
+    .code-block .keyword { color: #ff7b72; }   /* Class, public, void, return */
+    .code-block .type { color: #ffa657; }      /* Variable/Param Type */
+    .code-block .string { color: #a5d6ff; }    /* Text */
+    .code-block .method { color: #d2a8ff; }    /* Method names */
+
+    /* ===== BULLET POINTS ===== */
+    .bullets {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0;
+    }
+
+    .bullets li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .bullets li:last-child { border-bottom: none; }
+
+    .bullet-icon {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .bullet-icon.green { background: rgba(16, 185, 129, 0.12); color: var(--accent-green); }
+    .bullet-icon.purple { background: rgba(168, 85, 247, 0.12); color: var(--accent-purple); }
+    .bullet-icon.blue { background: rgba(59, 130, 246, 0.12); color: var(--accent-blue); }
+    .bullet-icon.amber { background: rgba(245, 158, 11, 0.12); color: var(--accent-amber); }
+
+    .bullets li strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .inline-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--accent-teal);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(16, 185, 129, 0.15);
+    }
+
+    /* ===== LABEL ===== */
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .section-label.architecture { background: rgba(16, 185, 129, 0.1); color: var(--accent-green); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .section-label.security { background: rgba(168, 85, 247, 0.1); color: var(--accent-purple); border: 1px solid rgba(168, 85, 247, 0.2); }
+    .section-label.error { background: rgba(245, 158, 11, 0.1); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.2); }
+
+    /* ===== FLOW STEPS ===== */
+    .flow-horizontal {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 24px 0;
+      background: rgba(255, 255, 255, 0.01);
+      padding: 24px;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .flow-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .flow-step-icon {
+      font-size: 24px;
+      background: var(--bg-card);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-subtle);
+      transition: all 0.3s ease;
+    }
+
+    .flow-step:hover .flow-step-icon {
+      border-color: var(--accent-green);
+      transform: scale(1.1);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+    }
+
+    .flow-step-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .flow-step-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .flow-arrow {
+      font-size: 18px;
+      color: var(--text-muted);
+      opacity: 0.5;
+    }
+
+    /* ===== NAVIGATION ===== */
+    .nav-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 56px;
+      background: rgba(5, 8, 17, 0.95);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      z-index: 1000;
+    }
+
+    .nav-progress {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      opacity: 0.3;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .nav-dot.active {
+      opacity: 1;
+      background: var(--accent-green);
+      width: 24px;
+      border-radius: 4px;
+    }
+
+    .nav-counter {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      padding: 8px 20px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--accent-green);
+      color: white;
+      border-color: var(--accent-green);
+    }
+
+    .nav-btn:active { transform: scale(0.96); }
+
+    /* ===== KEYBOARD HINT ===== */
+    .kbd-hint {
+      position: fixed;
+      bottom: 68px;
+      right: 32px;
+      font-size: 11px;
+      color: var(--text-muted);
+      opacity: 0.5;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      background: var(--bg-card);
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation" id="presentation">
+
+    <!-- ========== SLIDE 1: COVER ========== -->
+    <div class="slide slide-cover active" data-index="0">
+      <div class="slide-inner">
+        <div class="cover-badge">Global Solution 2026</div>
+        <h1 class="cover-title">AeroSoil AI</h1>
+        <p class="cover-subtitle">Arquitetura de Web API Corporativa em Java Spring Boot<br>Boas Práticas, Segurança JWT e Persistência Oracle</p>
+        <div class="cover-authors">
+          <p class="cover-author"><span>Vitória Rodrigues Martins</span> — RM 565160</p>
+          <p class="cover-author"><span>Augusto Bonomo Júnior</span> — RM 565155</p>
+          <p class="cover-author"><span>Thomas Fontes</span> — RM 562254</p>
+          <p class="cover-author"><span>Matheus Pereira Molina</span> — RM 563399</p>
+          <p class="cover-author"><span>Gabriel Maciel Alves de Oliveira</span> — RM 562795</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SLIDE 2: ARCHITECTURE OVERVIEW ========== -->
+    <div class="slide" data-index="1">
+      <div class="slide-inner">
+        <div class="slide-number">Slide 02</div>
+        <h2 class="slide-title">⚙️ <span class="highlight-gradient">Arquitetura de Software</span> de 6 Camadas</h2>
+        <div class="flow-horizontal">
+          <div class="flow-step">
+            <div class="flow-step-icon">🎮</div>
+            <div class="flow-step-label">Controllers</div>
+            <div class="flow-step-desc">Endpoints & HATEOAS</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="flow-step-icon">📝</div>
+            <div class="flow-step-label">DTOs</div>
+            <div class="flow-step-desc">Bean Validation</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="flow-step-icon">⚡</div>
+            <div class="flow-step-label">Services</div>
+            <div class="flow-step-desc">Lógica & Transaction</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="flow-step-icon">📁</div>
+            <div class="flow-step-label">Repositories</div>
+            <div class="flow-step-desc">Acesso de Dados</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="flow-step-icon">💾</div>
+            <div class="flow-step-label">Models</div>
+            <div class="flow-step-desc">Entidades JPA</div>
+          </div>
+        </div>
+        <div class="cards-grid">
+          <div class="card">
+            <div class="card-icon">🎯</div>
+            <div class="card-title">Separação de Responsabilidades</div>
+            <div class="card-text">Nenhuma regra de negócio fica na Controller. Nenhuma dependência HTTP fica no Service. Isso garante código testável e manutenível.</div>
+          </div>
+          <div class="card">
+            <div class="card-icon">🛡️</div>
+            <div class="card-title">Segurança & Exceções Transversais</div>
+            <div class="card-text">Spring Security (JWT) intercepta as requisições no início, e o ControllerAdvice captura qualquer falha no final, blindando o sistema.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SLIDE 3: MODELS & JPA ========== -->
+    <div class="slide" data-index="2">
+      <div class="slide-inner">
+        <div class="section-label architecture">💾 Camada Model</div>
+        <h2 class="slide-title">Mapeamento ORM & <span class="highlight-gradient">Estruturas JPA</span></h2>
+        <div class="code-block" data-lang="Sensor.java">
+<pre><span class="anno">@Entity</span> <span class="anno">@Table</span>(name = <span class="string">"TB_SENSOR"</span>)
+<span class="anno">@Inheritance</span>(strategy = InheritanceType.SINGLE_TABLE)
+<span class="anno">@DiscriminatorColumn</span>(name = <span class="string">"tipo_sensor"</span>)
+<span class="keyword">public abstract class</span> <span class="type">Sensor</span> {
+    <span class="anno">@Id</span> <span class="anno">@GeneratedValue</span>(strategy = GenerationType.SEQUENCE, generator = <span class="string">"seq_sensor"</span>)
+    <span class="keyword">private</span> <span class="type">Long</span> id;
+    
+    <span class="anno">@ManyToOne</span>(fetch = FetchType.LAZY)
+    <span class="anno">@JoinColumn</span>(name = <span class="string">"id_propriedade"</span>, nullable = <span class="keyword">false</span>)
+    <span class="keyword">private</span> <span class="type">Propriedade</span> propriedade;
+}</pre>
+        </div>
+        <ul class="bullets">
+          <li><div class="bullet-icon green">✓</div><div><strong>Herança Single Table</strong> — A classe abstrata <span class="inline-code">Sensor</span> centraliza campos comuns. Subclasses como <span class="inline-code">SensorUmidade</span> e <span class="inline-code">SensorLuminosidade</span> utilizam a mesma tabela diferenciando-se pela coluna discriminadora.</div></li>
+          <li><div class="bullet-icon green">✓</div><div><strong>Chaves Compostas com EmbeddedId</strong> — O model <span class="inline-code">Leitura</span> mapeia sua PK composta (<span class="inline-code">LeituraId</span> contendo data e id do sensor) através de <span class="inline-code">@EmbeddedId</span> e <span class="inline-code">@MapsId</span>.</div></li>
+          <li><div class="bullet-icon blue">⚡</div><div><strong>Performance com FetchType.LAZY</strong> — Relacionamentos To-One usam Lazy Loading para evitar consultas desnecessárias no Oracle, prevenindo problemas de N+1.</div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ========== SLIDE 4: DTOS & VALIDATION ========== -->
+    <div class="slide" data-index="3">
+      <div class="slide-inner">
+        <div class="section-label architecture">📝 Camada DTO</div>
+        <h2 class="slide-title">Imutabilidade com <span class="highlight-gradient">Java Records & Bean Validation</span></h2>
+        <div class="code-block" data-lang="RegisterRequestDto.java">
+<pre><span class="keyword">public record</span> <span class="type">RegisterRequestDto</span>(
+    <span class="anno">@NotBlank</span>(message = <span class="string">"O nome é obrigatório."</span>)
+    <span class="anno">@Size</span>(max = <span class="integer">100</span>)
+    <span class="type">String</span> nome,
+
+    <span class="anno">@NotBlank</span>(message = <span class="string">"O e-mail é obrigatório."</span>)
+    <span class="anno">@Email</span>(message = <span class="string">"O e-mail deve ser válido."</span>)
+    <span class="type">String</span> email,
+
+    <span class="anno">@Pattern</span>(regexp = <span class="string">"USER|ESP32|ADMIN"</span>, message = <span class="string">"Perfil inválido."</span>)
+    <span class="type">String</span> perfil
+) {}</pre>
+        </div>
+        <ul class="bullets">
+          <li><div class="bullet-icon green">✓</div><div><strong>Java Records (Introduzidos no Java 16/21)</strong> — Classes imutáveis nativas. Geram automaticamente getters, equals, hashCode e toString, reduzindo código boilerplate.</div></li>
+          <li><div class="bullet-icon green">✓</div><div><strong>Filtro de Entrada Declarativo</strong> — Valida os dados antes mesmo de entrarem na camada de negócio, utilizando anotações padronizadas da especificação Jakarta Bean Validation.</div></li>
+          <li><div class="bullet-icon blue">⚙️</div><div><strong>Proteção contra Payload Overposting</strong> — Impede que atributos internos de banco (ex: IDs ou senhas criptografadas) sejam enviados diretamente pelo cliente na API.</div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ========== SLIDE 5: SERVICE LAYER ========== -->
+    <div class="slide" data-index="4">
+      <div class="slide-inner">
+        <div class="section-label architecture">⚡ Camada Service</div>
+        <h2 class="slide-title">Regras de Negócio e <span class="highlight-gradient">Gestão Transacional</span></h2>
+        <div class="code-block" data-lang="PropriedadeService.java">
+<pre><span class="anno">@Service</span>
+<span class="keyword">public class</span> <span class="type">PropriedadeService</span> {
+    <span class="keyword">private final</span> <span class="type">PropriedadeRepository</span> repository;
+
+    <span class="anno">@Transactional</span>
+    <span class="keyword">public</span> <span class="type">PropriedadeResponseDto</span> <span class="method">create</span>(<span class="type">PropriedadeRequestDto</span> dto) {
+        <span class="comment">// 1. Executa validações de regras de negócio complexas</span>
+        <span class="comment">// 2. Mapeia DTO para Entidade e salva</span>
+        <span class="type">Propriedade</span> entidade = <span class="method">mapToEntity</span>(dto);
+        <span class="keyword">return</span> <span class="method">mapToDto</span>(repository.<span class="method">save</span>(entidade));
+    }
+}</pre>
+        </div>
+        <ul class="bullets">
+          <li><div class="bullet-icon green">✓</div><div><strong>Isolamento da Lógica de Negócio</strong> — Garante que os fluxos e validações operacionais da empresa não se misturem com regras de transporte HTTP ou consultas diretas.</div></li>
+          <li><div class="bullet-icon green">✓</div><div><strong>Anotação @Transactional</strong> — Gerencia o ciclo de vida das transações no banco de dados. Caso ocorra qualquer erro (RuntimeException), o Spring faz o rollback automático, evitando dados corrompidos.</div></li>
+          <li><div class="bullet-icon blue">⚡</div><div><strong>Acoplamento Fraco (Loose Coupling)</strong> — Injeção de dependência via Construtor garantida pelo Lombok (<span class="inline-code">@RequiredArgsConstructor</span>), facilitando testes unitários com Mockito.</div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ========== SLIDE 6: CONTROLLERS & HATEOAS ========== -->
+    <div class="slide" data-index="5">
+      <div class="slide-inner">
+        <div class="section-label architecture">🎮 Camada Controller</div>
+        <h2 class="slide-title">Nível 3 do Modelo de Richardson & <span class="highlight-gradient">HATEOAS</span></h2>
+        <div class="code-block" data-lang="PropriedadeController.java">
+<pre><span class="anno">@GetMapping</span>(<span class="string">"/{id}"</span>)
+<span class="keyword">public</span> <span class="type">ResponseEntity</span>&lt;<span class="type">PropriedadeResponseDto</span>&gt; <span class="method">findById</span>(<span class="anno">@PathVariable</span> <span class="type">Long</span> id) {
+    <span class="type">PropriedadeResponseDto</span> dto = service.<span class="method">findById</span>(id);
+    <span class="comment">// Adiciona links dinâmicos para sensores e atuadores daquela área</span>
+    dto.<span class="method">add</span>(<span class="method">linkTo</span>(<span class="method">methodOn</span>(<span class="type">PropriedadeController</span>.class).<span class="method">findById</span>(id)).<span class="method">withSelfRel</span>());
+    dto.<span class="method">add</span>(<span class="method">linkTo</span>(<span class="method">methodOn</span>(<span class="type">PropriedadeController</span>.class).<span class="method">getSensoresByArea</span>(id)).<span class="method">withRel</span>(<span class="string">"sensores"</span>));
+    <span class="keyword">return</span> <span class="type">ResponseEntity</span>.<span class="method">ok</span>(dto);
+}</pre>
+        </div>
+        <ul class="bullets">
+          <li><div class="bullet-icon green">✓</div><div><strong>RESTful Richardson Level 3</strong> — HATEOAS (*Hypermedia As The Engine Of Application State*). O cliente recebe no JSON links autoexplicativos que mostram quais ações podem ser tomadas a seguir.</div></li>
+          <li><div class="bullet-icon green">✓</div><div><strong>Paginação e Ordenação Nativa</strong> — Endpoints de listagem usam a interface <span class="inline-code">Pageable</span> e <span class="inline-code">PagedResourcesAssembler</span>, garantindo otimização de banda de rede e performance.</div></li>
+          <li><div class="bullet-icon blue">⚡</div><div><strong>Status HTTP Apropriados</strong> — Sucesso de criação retorna <span class="inline-code">201 Created</span> com o objeto no body, alterações e buscas retornam <span class="inline-code">200 OK</span> e remoção retorna <span class="inline-code">204 No Content</span>.</div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ========== SLIDE 7: SECURITY ========== -->
+    <div class="slide" data-index="6">
+      <div class="slide-inner">
+        <div class="section-label security">🔒 Camada Security</div>
+        <h2 class="slide-title">Segurança Stateless com <span class="highlight-gradient highlight-security">JWT e Spring Security</span></h2>
+        <div class="cards-grid">
+          <div class="card sec">
+            <div class="card-icon">🔑</div>
+            <div class="card-title">Token JWT Customizado</div>
+            <div class="card-text">Autenticação sem estado (Stateless). O servidor não guarda sessão em memória. O token carrega claims como "role" (USER, ADMIN, ESP32) criptografados com HMAC-256.</div>
+          </div>
+          <div class="card sec">
+            <div class="card-icon">⚡</div>
+            <div class="card-title">Ciclos de Vida Inteligentes</div>
+            <div class="card-text">Tokens para dispositivos IoT (ESP32) expiram em 365 dias para evitar desconexão em campo. Tokens de usuários normais expiram em 2 horas.</div>
+          </div>
+          <div class="card sec">
+            <div class="card-icon">🛡️</div>
+            <div class="card-title">Segurança no Nível de Filtros</div>
+            <div class="card-text">O <span class="inline-code">JwtTokenFilter</span> intercepta requisições, valida a assinatura e injeta o usuário no contexto do Spring Security antes da execução do controller.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SLIDE 8: EXCEPTION HANDLING ========== -->
+    <div class="slide" data-index="7">
+      <div class="slide-inner">
+        <div class="section-label error">⚠️ Camada Exception</div>
+        <h2 class="slide-title">Tratamento Global com <span class="highlight-gradient highlight-error">ControllerAdvice</span></h2>
+        <div class="code-block" data-lang="GlobalExceptionHandler.java">
+<pre><span class="anno">@ControllerAdvice</span>
+<span class="keyword">public class</span> <span class="type">GlobalExceptionHandler</span> {
+    <span class="anno">@ExceptionHandler</span>(<span class="type">ResourceNotFoundException</span>.class)
+    <span class="keyword">public</span> <span class="type">ResponseEntity</span>&lt;<span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Object</span>&gt;&gt; <span class="method">handleNotFound</span>(<span class="type">ResourceNotFoundException</span> ex, <span class="type">HttpServletRequest</span> req) {
+        <span class="keyword">return</span> <span class="method">buildResponse</span>(<span class="type">HttpStatus</span>.NOT_FOUND, <span class="string">"Não Encontrado"</span>, ex.getMessage(), req.getRequestURI());
+    }
+}</pre>
+        </div>
+        <ul class="bullets">
+          <li><div class="bullet-icon amber">✓</div><div><strong>Interceptação Universal de Erros</strong> — Centraliza a captura de erros de validação, senhas erradas, recursos inexistentes ou erros internos, evitando vazamento de stacktrace do Java.</div></li>
+          <li><div class="bullet-icon amber">✓</div><div><strong>Formato de Resposta Padronizado</strong> — Retorna erros em JSON padronizado com as propriedades chaves: <span class="inline-code">timestamp</span>, <span class="inline-code">status</span>, <span class="inline-code">error</span>, <span class="inline-code">message</span> e <span class="inline-code">path</span>.</div></li>
+          <li><div class="bullet-icon red">✓</div><div><strong>Captura de Bean Validation</strong> — Intercepta exceções de validação de campos (<span class="inline-code">MethodArgumentNotValidException</span>) e formata as mensagens amigáveis dos DTOs automaticamente.</div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ========== SLIDE 9: DEMO & CONCLUSION ========== -->
+    <div class="slide" data-index="8">
+      <div class="slide-inner">
+        <div class="section-label architecture">🎯 Conclusão e Testes</div>
+        <h2 class="slide-title">Demonstração e Integração <span class="highlight-gradient">AeroSoil AI</span></h2>
+        <div class="cards-grid">
+          <div class="card">
+            <div class="card-icon">📚</div>
+            <div class="card-title">Documentação OpenAPI (Swagger)</div>
+            <div class="card-text">API documentada interativamente via Swagger/OpenAPI v3. Permite testar endpoints públicos e privados direto pelo navegador.</div>
+          </div>
+          <div class="card">
+            <div class="card-icon">📡</div>
+            <div class="card-title">Fluxo IoT & Mobile</div>
+            <div class="card-text">O dispositivo ESP32 lê sensores físicos e envia dados brutos via HTTP POST com token JWT anual. O app mobile ou web consome os dados paginados e gerencia atuadores.</div>
+          </div>
+          <div class="card">
+            <div class="card-icon">🏆</div>
+            <div class="card-title">Qualidade Enterprise</div>
+            <div class="card-text">Arquitetura aderente aos principais pilares corporativos: segurança rígida, performance otimizada com Lazy Loading, modularidade de classes e tratamento resiliente de exceções.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-bar">
+    <div class="nav-progress" id="navDots"></div>
+    <div class="nav-counter" id="navCounter">01 / 09</div>
+    <div class="nav-buttons">
+      <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Anterior</button>
+      <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Próximo →</button>
+    </div>
+  </div>
+  <div class="kbd-hint">Pressione <kbd>←</kbd> <kbd>→</kbd> para navegar</div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    // Build nav dots
+    const dotsContainer = document.getElementById('navDots');
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+      dot.onclick = () => goToSlide(i);
+      dotsContainer.appendChild(dot);
+    }
+
+    function updateSlide() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+      document.querySelectorAll('.nav-dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+      document.getElementById('navCounter').textContent = String(currentSlide + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
+    }
+
+    function changeSlide(dir) {
+      currentSlide = Math.max(0, Math.min(totalSlides - 1, currentSlide + dir));
+      updateSlide();
+    }
+
+    function goToSlide(index) {
+      currentSlide = index;
+      updateSlide();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); }
+    });
+
+    // Touch swipe support
+    let touchStartX = 0;
+    document.addEventListener('touchstart', e => touchStartX = e.touches[0].clientX);
+    document.addEventListener('touchend', e => {
+      const diff = touchStartX - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1);
+    });
+  </script>
+</body>
+</html>
